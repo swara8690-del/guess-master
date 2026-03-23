@@ -1,0 +1,214 @@
+<html>
+        <head><title>Downloaded HTML</title></head>
+        <body>
+            <pre style="white-space: pre-wrap; word-wrap: break-word;"><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess Master - Game App</title>
+
+<style>
+body {
+  margin:0;
+  font-family:'Segoe UI';
+  background: linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.screen {
+  display:none;
+  text-align:center;
+  background:rgba(0,0,0,0.4);
+  padding:25px;
+  border-radius:20px;
+  width:360px;
+  animation: pop 0.4s ease;
+}
+
+.active { display:block; }
+
+@keyframes pop {
+  from {transform:scale(0.8); opacity:0;} 
+  to {transform:scale(1); opacity:1;} 
+}
+
+button {
+  padding:12px 20px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(45deg,#ff7e5f,#feb47b);
+  color:white;
+  cursor:pointer;
+  margin:8px;
+}
+
+button:hover { transform:scale(1.1); }
+
+input {
+  padding:10px;
+  width:80%;
+  margin:10px;
+  border-radius:10px;
+  border:none;
+}
+
+.bar {
+  height:10px;
+  background:#333;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.progress {
+  height:100%;
+  background:#00ffcc;
+  width:100%;
+}
+
+</style>
+</head>
+<body>
+
+<audio id="bg" loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3">
+</audio>
+
+<!-- MENU -->
+<div id="menu" class="screen active">
+<h2>🎮 Guess Master</h2>
+<button onclick="start()">▶ Play</button>
+<button onclick="openShop()">🛒 Shop</button>
+<button onclick="openLeaderboard()">🏆 Leaderboard</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+<h3 id="level"></h3>
+<p id="coins">🪙 0</p>
+<p id="lives">❤️ 3</p>
+<div class="bar"><div id="progress" class="progress"></div></div>
+<input id="guess" type="number" placeholder="Guess number">
+<button onclick="check()">Guess</button>
+<p id="hint"></p>
+</div>
+
+<!-- SHOP -->
+<div id="shop" class="screen">
+<h2>🛒 Shop</h2>
+<p>Buy 1 Life = 10 Coins</p>
+<button onclick="buyLife()">Buy Life</button>
+<button onclick="back()">⬅ Back</button>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="screen">
+<h2>🏆 Leaderboard</h2>
+<div id="list"></div>
+<button onclick="back()">⬅ Back</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="over" class="screen">
+<h2 id="result"></h2>
+<button onclick="restart()">Play Again</button>
+<button onclick="back()">Menu</button>
+</div>
+
+<script>
+let number, coins=0, lives=3, level=1, time=30, timer;
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function start(){
+ document.getElementById("bg").play();
+ level=1; coins=0; lives=3;
+ newRound();
+ show("game");
+}
+
+function newRound(){
+ number=Math.floor(Math.random()*(50*level))+1;
+ time=30;
+ document.getElementById("level").textContent="Level "+level;
+ document.getElementById("coins").textContent="🪙 "+coins;
+ document.getElementById("lives").textContent="❤️ "+lives;
+ startTimer();
+}
+
+function startTimer(){
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  time--;
+  document.getElementById("progress").style.width=(time/30*100)+"%";
+  if(time<=0) lose();
+ },1000);
+}
+
+function check(){
+ let g=Number(document.getElementById("guess").value);
+ let hint=document.getElementById("hint");
+ if(!g) return hint.textContent="Enter number";
+
+ if(g===number){
+  coins+=10;
+  level++;
+  newRound();
+ }
+ else{
+  lives--;
+  document.getElementById("lives").textContent="❤️ "+lives;
+  hint.textContent = g<number ? "Too low" : "Too high";
+  if(lives<=0) lose();
+ }
+}
+
+function lose(){
+ clearInterval(timer);
+ save();
+ document.getElementById("result").textContent="💀 Game Over | Coins: "+coins;
+ show("over");
+}
+
+function restart(){ start(); }
+
+function openShop(){ show("shop"); }
+function openLeaderboard(){ display(); show("leaderboard"); }
+function back(){ show("menu"); }
+
+function buyLife(){
+ if(coins>=10){
+  coins-=10;
+  lives++;
+  document.getElementById("coins").textContent="🪙 "+coins;
+  document.getElementById("lives").textContent="❤️ "+lives;
+ }
+}
+
+function save(){
+ let scores=JSON.parse(localStorage.getItem("scores")||"[]");
+ scores.push(coins);
+ scores.sort((a,b)=>b-a);
+ localStorage.setItem("scores",JSON.stringify(scores.slice(0,5)));
+}
+
+function display(){
+ let scores=JSON.parse(localStorage.getItem("scores")||"[]");
+ let html="";
+ scores.forEach((s,i)=> html+=`<p>${i+1}. ${s} coins</p>`);
+ document.getElementById("list").innerHTML=html;
+}
+</script>
+
+</body>
+</html>
+</pre>
+        </body>
+    </html>
